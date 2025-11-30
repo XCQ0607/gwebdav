@@ -5,3 +5,4 @@ pkg/
 main
 .vscode
 gdrive-webdav
+.env
