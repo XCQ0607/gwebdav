@@ -10,6 +10,8 @@ RUN apt update && apt install -y ca-certificates
 
 WORKDIR /root/
 COPY --from=0 /go/bin/gdrive-webdav .
+COPY entrypoint.sh .
+RUN chmod +x entrypoint.sh
 
 EXPOSE 8765
-ENTRYPOINT ["./gdrive-webdav" ]
+ENTRYPOINT ["./entrypoint.sh"]
