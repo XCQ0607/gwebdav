@@ -29,18 +29,16 @@
    * **Scopes (范围)**：点击 "Add or Remove Scopes"，搜索并勾选 `.../auth/drive` (通常是读写权限)，点击 Update，然后 Save and Continue。
    * **Test Users (测试用户)**：**这一步很重要**。点击 "Add Users"，填入你自己的 Gmail 邮箱。因为你的应用是测试版，只有在这个列表里的邮箱才能登录。点击 Save。
 
-
-
  **Google Cloud Console 的新版 OAuth 配置界面**
 
-### 1. 点击左侧菜单的【品牌塑造】(Branding)
+#### 1. 点击左侧菜单的【品牌塑造】(Branding)
 
 * **应用名称**：随便填一个，比如 `My WebDAV`。
 * **用户支持电子邮件**：选你自己的邮箱。
 * (可选) **开发者联系信息**：填你自己的邮箱。
 * 点击 **保存**。
 
-### 2. 点击左侧菜单的【目标对象】(Audience) **(这里最关键)**
+#### 2. 点击左侧菜单的【目标对象】(Audience) **(这里最关键)**
 
 * 这里对应以前的 User Type 设置。因为你是个人 Gmail，默认就是“外部”，所以界面上可能省略了选择。
 * **重点操作**：在这个页面往下拉，找到 **“测试用户” (Test users)** 区域。
@@ -48,14 +46,14 @@
 * **输入你自己的 Gmail 邮箱**，然后保存。
   * *解释：这一步非常重要！因为你的应用是“测试版”，只有在这个名单里的邮箱才能登录，否则一会儿你配置好后会报错 `403 Access Denied`。*
 
-### 3. 点击左侧菜单的【数据访问】(Data Access)
+#### 3. 点击左侧菜单的【数据访问】(Data Access)
 
 * 点击 **“添加或移除范围” (Add or remove scopes)** 按钮。
 * 在弹出的窗口里搜索 `drive`。
 * 勾选显示为 `.../auth/drive` 的那一行（通常是权限比较全的那个，描述里带有 See, edit, create, and delete...）。
 * 点击 **更新 (Update)** 和 **保存 (Save)**。
 
-### 4. 点击左侧菜单的【客户端】(Clients)
+#### 4. 点击左侧菜单的【客户端】(Clients)
 
 * 看你截图右边有一个 **“创建 OAuth 客户端”** 的按钮，点击它。
 * **应用类型 (Application type)**：选择 **桌面应用 (Desktop app)**。
@@ -63,7 +61,6 @@
 * 点击 **创建 (Create)**。
 
 现在，屏幕上就会弹出你需要的 **Client ID** 和 **Client Secret** 了。复制下来，继续按照之前的教程去运行 Docker 命令即可。
-
 
 4. **获取 Client ID 和 Secret**：
    * 在左侧菜单点击 **APIs & Services** > **Credentials**。
@@ -74,14 +71,15 @@
 
 ---
 
-### 第二步：运行程序 (使用 Docker)
-#### 1. 构建镜像 (如果使用官方镜像可跳过)
+`gdrive-webdav` 是一个将 Google Drive 转换为 WebDAV 协议的开源工具，这意味着你可以像挂载本地硬盘或网络硬盘一样，直接在电脑上访问和操作 Google Drive 的文件。
+
+这个项目没有提供现成的 `.exe` 或安装包，推荐使用 **Docker** 运行。如果你没有 Docker 环境，需要安装 Go 语言环境自行编译。
 
 ```bash
 docker build -t gdrive-webdav .
 ```
 
-#### 2. 启动容器
+### 第二步：启动容器
 
 你可以通过环境变量来配置所有参数，无需修改配置文件。
 
@@ -100,10 +98,10 @@ docker run -ti --rm \
 
 如果你在云服务器上运行，无法进行交互式输入，可以使用 `GOOGLE_AUTH_CODE` 环境变量。
 
-1.  先在本地浏览器访问授权链接（首次运行时程序会打印，或者手动拼接）：
-    `https://accounts.google.com/o/oauth2/auth?client_id=YOUR_CLIENT_ID&redirect_uri=urn:ietf:wg:oauth:2.0:oob&response_type=code&scope=https://www.googleapis.com/auth/drive`
-2.  获取授权码 (Code)。
-3.  运行以下命令：
+1. 先在本地浏览器访问授权链接（首次运行时程序会打印，或者手动拼接）：
+   `https://accounts.google.com/o/oauth2/auth?client_id=YOUR_CLIENT_ID&redirect_uri=urn:ietf:wg:oauth:2.0:oob&response_type=code&scope=https://www.googleapis.com/auth/drive`
+2. 获取授权码 (Code)。
+3. 运行以下命令：
 
 ```bash
 docker run -d --restart=always \
@@ -119,17 +117,52 @@ docker run -d --restart=always \
 
 #### 环境变量说明
 
-| 环境变量 | 说明 | 必填 | 示例 |
-| :--- | :--- | :--- | :--- |
-| `CLIENT_ID` | Google OAuth Client ID | 是 | `883...apps.googleusercontent.com` |
-| `CLIENT_SECRET` | Google OAuth Client Secret | 是 | `GOCSPX-...` |
-| `GOOGLE_AUTH_CODE` | Google 授权码，用于免交互登录 | 否 | `4/1Ab...` |
-| `WEBDAV_USERNAME` | WebDAV 访问用户名 | 否 | `admin` |
-| `WEBDAV_PASSWORD` | WebDAV 访问密码 | 否 | `123456` |
-| `PORT` | 服务监听端口 | 否 | `8080` (默认 8765) |
-| `DEBUG` | 开启调试日志 | 否 | `true` |
-| `TRACE` | 开启详细追踪日志 | 否 | `true` |
-| `TOKEN_FILE` | Token 文件保存路径 | 否 | `/root/.gdrive_token` |
+| 环境变量              | 说明                                     | 必填 | 示例                                 |
+| :-------------------- | :--------------------------------------- | :--- | :----------------------------------- |
+| `CLIENT_ID`         | Google OAuth Client ID                   | 是   | `883...apps.googleusercontent.com` |
+| `CLIENT_SECRET`     | Google OAuth Client Secret               | 是   | `GOCSPX-...`                       |
+| `GOOGLE_AUTH_CODE`  | Google 授权码，用于免交互登录            | 否   | `4/1Ab...`                         |
+| `GOOGLE_TOKEN_JSON` | 完整的 Token JSON，用于无状态/持久化部署 | 否   | `{"access_token":...}`             |
+| `WEBDAV_USERNAME`   | WebDAV 访问用户名                        | 否   | `admin`                            |
+| `WEBDAV_PASSWORD`   | WebDAV 访问密码                          | 否   | `123456`                           |
+| `PORT`              | 服务监听端口                             | 否   | `8080` (默认 8765)                 |
+| `DEBUG`             | 开启调试日志                             | 否   | `true`                             |
+| `TRACE`             | 开启详细追踪日志                         | 否   | `true`                             |
+| `TOKEN_FILE`        | Token 文件保存路径                       | 否   | `/root/.gdrive_token`              |
+
+#### 无状态 / 云端持久化部署 (推荐)
+
+由于 `GOOGLE_AUTH_CODE` 是一次性的，容器重启后会失效。为了实现持久化部署（Stateless Deployment），请遵循以下步骤：
+
+1. 首次运行时，使用 `GOOGLE_AUTH_CODE` 启动容器。
+2. 查看容器日志 (`docker logs <container_id>`)。
+3. 找到日志中打印的 `Token JSON` (以 `{"access_token":...` 开头的一段 JSON)。
+4. 复制这段 JSON。
+5. 停止并删除旧容器。
+6. 重新启动容器，这次**移除** `GOOGLE_AUTH_CODE`，改为设置 `GOOGLE_TOKEN_JSON` 环境变量，并将刚才复制的 JSON 填入。
+
+这样，无论容器如何重启，只要 Token 未过期（Refresh Token 是长期的），服务都能正常运行。
+
+#### 云平台部署 (Railway / Render / Zeabur 等)
+
+如果你使用提供 UI 配置界面的云平台，请在 **Variables** 或 **Environment** 设置中添加以下键值对：
+
+* `CLIENT_ID`: (你的 Client ID)
+* `CLIENT_SECRET`: (你的 Client Secret)
+* `WEBDAV_USERNAME`: (可选，设置 WebDAV 用户名)
+* `WEBDAV_PASSWORD`: (可选，设置 WebDAV 密码)
+* `PORT`: (可选，默认 8765，部分平台需要设置为 8080 或其他指定端口)
+
+**首次部署时：**
+
+* 添加 `GOOGLE_AUTH_CODE`: (填入你获取的授权码)
+* 部署成功后，查看日志，复制打印出的 `Token JSON`。
+
+**后续持久化：**
+
+* 删除 `GOOGLE_AUTH_CODE` 变量。
+* 添加 `GOOGLE_TOKEN_JSON`: (填入刚才复制的 JSON 内容)
+* 重新部署 (Redeploy)。
 
 ---
 
